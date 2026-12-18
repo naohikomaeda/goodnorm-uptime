@@ -1,0 +1,27 @@
+# goodnorm の外からの見張り（手元の PC が止まっていても動く）
+# 1 時間ごとに本番が表示できるかを確かめ、だめなら失敗にする。失敗すると GitHub が持ち主にメールで知らせる
+name: uptime
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 本番の表示
+        run: |
+          set -u
+          fail=0
+          check() { # URL と、本文に必ず有るはずの文字
+            body=$(curl -sS -L --max-time 30 -w '\n%{http_code}' "$1") || { echo "NG 届かない $1"; fail=1; return; }
+            code=${body##*$'\n'}
+            if [ "$code" != "200" ]; then echo "NG $code $1"; fail=1; return; fi
+            if ! grep -q "$2" <<<"$body"; then echo "NG 中身が違う $1"; fail=1; return; fi
+            echo "OK $1"
+          }
+          check https://www.goodnorm.com/ goodnorm
+          check https://www.goodnorm.com/sitemap.xml '<urlset'
+          check https://goodnorm.com/ goodnorm
+          exit $fail
