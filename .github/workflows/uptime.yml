@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      test_fail:
+        description: '知らせが届くかの試験（わざと存在しないページを混ぜて失敗させる）'
+        type: boolean
+        default: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -24,4 +29,5 @@ jobs:
           check https://www.goodnorm.com/ goodnorm
           check https://www.goodnorm.com/sitemap.xml '<urlset'
           check https://goodnorm.com/ goodnorm
+          if [ "${{ inputs.test_fail }}" = "true" ]; then check https://www.goodnorm.com/__uptime-test-404__ x; fi
           exit $fail
