@@ -29,5 +29,6 @@ jobs:
           check https://www.goodnorm.com/ goodnorm
           check https://www.goodnorm.com/sitemap.xml '<urlset'
           check https://goodnorm.com/ goodnorm
+          check https://www.goodnorm.com/api/me '"in"'   # ログインの窓口（D1 につないで答える。トップとは別に止まり得る・12-20）
           if [ "${{ inputs.test_fail }}" = "true" ]; then check https://www.goodnorm.com/__uptime-test-404__ x; fi
           exit $fail
